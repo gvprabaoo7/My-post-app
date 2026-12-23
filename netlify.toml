@@ -1,0 +1,8 @@
+"$schema" = "https://open-api.netlify.com/netlify.schema.json"
+
+# The app is one self-contained HTML file: no framework, no dependencies.
+# Its file name isn't index.html, so the build copies it to dist/index.html
+# to serve it at the site's home page. Only dist/ is published.
+[build]
+  command = "mkdir -p dist && cp MyPost*.html dist/index.html"
+  publish = "dist"
