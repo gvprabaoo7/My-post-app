@@ -1,0 +1,2071 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>MyPost — என் பதிவு</title>
+<style>
+  :root {
+    --bg: #f4f7f5;
+    --surface: #ffffff;
+    --surface-2: #edf2ee;
+    --text: #14221b;
+    --muted: #5a6f64;
+    --border: #dce5df;
+    --accent: #0f8a5f;
+    --accent-hover: #0b6e4b;
+    --accent-soft: #e3f4ed;
+    --warn-bg: #fff8e6;
+    --warn-border: #f0d58c;
+    --warn-text: #7a5700;
+    --danger: #d9383a;
+    --danger-soft: #fdecec;
+    --shadow: 0 2px 10px rgba(15, 40, 28, 0.06);
+    --radius: 16px;
+    --nav-h: 68px;
+  }
+
+  [data-theme="dark"] {
+    --bg: #0f1613;
+    --surface: #18231e;
+    --surface-2: #223029;
+    --text: #eaf3ee;
+    --muted: #93aba0;
+    --border: #2a3b33;
+    --accent: #27b881;
+    --accent-hover: #1e9e6d;
+    --accent-soft: #153629;
+    --warn-bg: #2a2415;
+    --warn-border: #5a4a22;
+    --warn-text: #f3d27a;
+    --danger: #f06062;
+    --danger-soft: #3a1e20;
+    --shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans Tamil", sans-serif;
+    line-height: 1.45;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* App Shell */
+  .app-shell {
+    max-width: 520px;
+    margin: 0 auto;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    padding-bottom: calc(var(--nav-h) + 20px);
+  }
+
+  /* Top Header */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand-logo {
+    width: 36px;
+    height: 36px;
+    border-radius: 11px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand-title {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--muted);
+    display: block;
+    margin-top: -2px;
+  }
+
+  .top-actions {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  .icon-btn {
+    height: 36px;
+    min-width: 36px;
+    padding: 0 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .icon-btn:active {
+    transform: scale(0.95);
+  }
+
+  .icon-btn.spinning svg {
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Views */
+  .view {
+    display: none;
+    padding: 14px 14px 0;
+    flex: 1;
+  }
+
+  .view.active {
+    display: block;
+  }
+
+  /* Status Banner (only when Supabase not configured yet) */
+  .setup-banner {
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    color: var(--warn-text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12px;
+    margin-bottom: 12px;
+    display: none;
+    line-height: 1.45;
+  }
+
+  .setup-banner.show {
+    display: block;
+  }
+
+  .setup-banner code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: rgba(0, 0, 0, 0.08);
+    padding: 1px 5px;
+    border-radius: 5px;
+    font-size: 11px;
+  }
+
+  /* Search Bar */
+  .search-wrap {
+    position: relative;
+    margin-bottom: 12px;
+  }
+
+  .search-icon {
+    position: absolute;
+    left: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .search-input {
+    width: 100%;
+    padding: 11px 38px 11px 40px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+
+  .search-input:focus {
+    border-color: var(--accent);
+  }
+
+  .search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: none;
+    background: var(--surface-2);
+    color: var(--muted);
+    cursor: pointer;
+    display: none;
+    place-items: center;
+  }
+
+  .search-clear.show {
+    display: grid;
+  }
+
+  /* Hashtag Chips */
+  .chip-row {
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    padding-bottom: 6px;
+    margin-bottom: 12px;
+    scrollbar-width: none;
+  }
+
+  .chip-row::-webkit-scrollbar {
+    display: none;
+  }
+
+  .chip {
+    flex-shrink: 0;
+    padding: 7px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+
+  .chip.active {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+  }
+
+  /* Feed Stats Bar */
+  .stats-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 2px 10px;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    font-weight: 600;
+    font-size: 11px;
+  }
+
+  .status-pill.cloud {
+    background: var(--accent-soft);
+    color: var(--accent);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  /* Post Card */
+  .post-list {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow);
+  }
+
+  .post-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px 10px;
+    gap: 10px;
+  }
+
+  .post-meta {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .post-author {
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .post-time {
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  .file-badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 8px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    color: var(--muted);
+    text-transform: uppercase;
+    flex-shrink: 0;
+  }
+
+  /* Media Area */
+  .post-media {
+    width: 100%;
+    background: var(--surface-2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .post-media img {
+    display: block;
+    width: 100%;
+    max-height: 440px;
+    object-fit: cover;
+  }
+
+  .post-media video {
+    display: block;
+    width: 100%;
+    max-height: 420px;
+    background: #000;
+  }
+
+  .audio-box {
+    padding: 16px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .audio-box audio {
+    width: 100%;
+  }
+
+  .doc-box {
+    padding: 18px 14px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .doc-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .doc-info {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .doc-name {
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .doc-size {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Post Body & Tags */
+  .post-body {
+    padding: 12px 14px 10px;
+  }
+
+  .post-caption {
+    margin: 0 0 8px;
+    font-size: 14px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .tag-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .tag-pill {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    border: none;
+    cursor: pointer;
+  }
+
+  .tag-pill:active {
+    opacity: 0.8;
+  }
+
+  /* Post Actions */
+  .post-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 10px 10px;
+    border-top: 1px solid var(--border);
+    gap: 6px;
+  }
+
+  .action-group {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .act-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    padding: 7px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+
+  .act-btn:hover, .act-btn:active {
+    background: var(--surface-2);
+    color: var(--text);
+  }
+
+  .act-btn.saved {
+    color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .act-btn.danger:hover, .act-btn.danger:active {
+    color: var(--danger);
+    background: var(--danger-soft);
+  }
+
+  /* Empty State */
+  .empty-card {
+    background: var(--surface);
+    border: 1px dashed var(--border);
+    border-radius: var(--radius);
+    padding: 36px 20px;
+    text-align: center;
+    margin-top: 8px;
+  }
+
+  .empty-icon {
+    width: 64px;
+    height: 64px;
+    border-radius: 20px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    display: grid;
+    place-items: center;
+    margin: 0 auto 14px;
+  }
+
+  .empty-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  .empty-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 18px;
+  }
+
+  /* Buttons */
+  .btn-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 13px 18px;
+    border-radius: 12px;
+    border: none;
+    background: var(--accent);
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.15s ease, transform 0.1s ease;
+  }
+
+  .btn-primary:hover {
+    background: var(--accent-hover);
+  }
+
+  .btn-primary:active {
+    transform: scale(0.98);
+  }
+
+  .btn-primary:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .btn-danger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    border: none;
+    background: var(--danger);
+    color: #fff;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  /* Upload Card */
+  .upload-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+
+  .section-title {
+    font-size: 17px;
+    font-weight: 700;
+    margin: 0 0 12px;
+  }
+
+  .drop-zone {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 26px 14px;
+    border: 2px dashed var(--border);
+    border-radius: 14px;
+    background: var(--surface-2);
+    text-align: center;
+    cursor: pointer;
+    margin-bottom: 14px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+
+  .drop-zone:active, .drop-zone.has-file {
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+
+  .drop-zone input[type="file"] {
+    display: none;
+  }
+
+  .preview-box {
+    margin-bottom: 14px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    display: none;
+  }
+
+  .preview-box.show {
+    display: block;
+  }
+
+  .preview-box img {
+    display: block;
+    width: 100%;
+    max-height: 280px;
+    object-fit: cover;
+  }
+
+  .preview-box video {
+    display: block;
+    width: 100%;
+    max-height: 240px;
+    background: #000;
+  }
+
+  .preview-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 12px;
+    font-size: 12px;
+    gap: 8px;
+  }
+
+  .preview-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    font-weight: 600;
+  }
+
+  .field {
+    margin-bottom: 14px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .field input[type="text"],
+  .field textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 15px;
+    font-family: inherit;
+    outline: none;
+  }
+
+  .field input[type="text"]:focus,
+  .field textarea:focus {
+    border-color: var(--accent);
+  }
+
+  .field-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 5px;
+  }
+
+  .suggest-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+  }
+
+  /* Bottom Nav */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: 520px;
+    height: var(--nav-h);
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    align-items: center;
+    z-index: 30;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .nav-btn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    height: 100%;
+    cursor: pointer;
+  }
+
+  .nav-btn.active {
+    color: var(--accent);
+  }
+
+  .nav-plus {
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--accent);
+    color: #fff;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 3px 10px rgba(15, 138, 95, 0.35);
+  }
+
+  /* Modal & Toast */
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    z-index: 50;
+  }
+
+  .modal-backdrop.show {
+    display: flex;
+  }
+
+  .modal-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    max-width: 340px;
+    width: 100%;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.25);
+  }
+
+  .modal-title {
+    font-size: 16px;
+    font-weight: 700;
+    margin: 0 0 6px;
+  }
+
+  .modal-desc {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0 0 16px;
+  }
+
+  .modal-btns {
+    display: flex;
+    gap: 10px;
+    justify-content: flex-end;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: calc(var(--nav-h) + 14px);
+    left: 50%;
+    transform: translateX(-50%) translateY(14px);
+    background: #14221b;
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 600;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 60;
+    white-space: nowrap;
+    max-width: 92vw;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  [data-theme="dark"] .toast {
+    background: #eaf3ee;
+    color: #0f1613;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<div class="app-shell">
+  <!-- Header -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 12h16M12 4v16"/>
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title" id="appTitle">என் பதிவு</div>
+        <span class="brand-sub" id="appSub">எளிய கோப்பு &amp; ஹேஷ்டேக் ஆப்</span>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button type="button" class="icon-btn" id="refreshBtn" aria-label="Refresh feed" title="Refresh">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+          <path d="M3 3v5h5"/>
+          <path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/>
+          <path d="M16 16h5v5"/>
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="langToggle" aria-label="Change language">EN</button>
+      <button type="button" class="icon-btn" id="themeToggle" aria-label="Toggle theme">
+        <svg id="themeIcon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Feed View -->
+  <main class="view active" id="viewFeed">
+    <div class="setup-banner" id="setupBanner"></div>
+
+    <div class="search-wrap">
+      <span class="search-icon" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+        </svg>
+      </span>
+      <input type="text" class="search-input" id="searchInput" placeholder="#ஹேஷ்டேக் அல்லது கோப்பு பெயர் தேடு..." autocomplete="off">
+      <button type="button" class="search-clear" id="searchClear" aria-label="Clear search">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12"/>
+        </svg>
+      </button>
+    </div>
+
+    <div class="chip-row" id="tagFilterRow"></div>
+
+    <div class="stats-row">
+      <span id="postCountLabel">0 பதிவுகள்</span>
+      <span class="status-pill" id="storageBadge"><span class="status-dot"></span><span id="storageBadgeText">போனில் சேமிப்பு</span></span>
+    </div>
+
+    <div class="post-list" id="feedList"></div>
+  </main>
+
+  <!-- Upload View -->
+  <section class="view" id="viewUpload">
+    <div class="upload-card">
+      <h2 class="section-title" id="uploadHeading">புதிய கோப்பு பதிவேற்று</h2>
+
+      <label class="drop-zone" id="dropZone">
+        <input type="file" id="fileInput" accept="*/*">
+        <div style="color: var(--accent);">
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <strong id="dropTitle">கோப்பைத் தேர்ந்தெடுக்க தட்டவும்</strong>
+        <span style="font-size: 12px; color: var(--muted);" id="dropSub">படம், வீடியோ, ஆடியோ, PDF அல்லது எந்த கோப்பும் (அதிகபட்சம் 50 MB)</span>
+      </label>
+
+      <div class="preview-box" id="previewBox">
+        <div id="previewMedia"></div>
+        <div class="preview-footer">
+          <span class="preview-name" id="previewName"></span>
+          <button type="button" class="act-btn danger" id="removeFileBtn">நீக்கு</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="hashtagInput" id="hashtagLabel"># ஹேஷ்டேக் *</label>
+        <input type="text" id="hashtagInput" placeholder="#படம் #பயணம் #இயற்கை" autocomplete="off">
+        <div class="field-hint" id="hashtagHint"># குறியீடு போடாவிட்டாலும் தானாகச் சேர்க்கப்படும். இடைவெளி விட்டு பல டேக் போடலாம்.</div>
+        <div class="suggest-row" id="suggestTags"></div>
+      </div>
+
+      <div class="field">
+        <label for="captionInput" id="captionLabel">சிறு குறிப்பு (விருப்பத்திற்கு)</label>
+        <textarea id="captionInput" rows="2" placeholder="இந்த கோப்பைப் பற்றி ஏதாவது எழுதுங்கள்..."></textarea>
+      </div>
+
+      <button type="button" class="btn-primary" id="publishBtn">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 2 11 13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+        </svg>
+        <span id="publishBtnText">பதிவேற்று</span>
+      </button>
+    </div>
+  </section>
+
+  <!-- Saved View -->
+  <section class="view" id="viewSaved">
+    <h2 class="section-title" id="savedHeading" style="margin-bottom: 12px;">சேமித்த பதிவுகள்</h2>
+    <div class="post-list" id="savedList"></div>
+  </section>
+</div>
+
+<!-- Bottom Navigation -->
+<nav class="bottom-nav" aria-label="Main navigation">
+  <button type="button" class="nav-btn active" data-tab="feed" id="navFeed">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+      <polyline points="9 22 9 12 15 12 15 22"/>
+    </svg>
+    <span id="navFeedLabel">முகப்பு</span>
+  </button>
+
+  <button type="button" class="nav-btn" data-tab="upload" id="navUpload" aria-label="Upload new file">
+    <div class="nav-plus">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+    </div>
+  </button>
+
+  <button type="button" class="nav-btn" data-tab="saved" id="navSaved">
+    <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span id="navSavedLabel">சேமிப்பு</span>
+  </button>
+</nav>
+
+<!-- Confirm Delete Modal -->
+<div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+  <div class="modal-card">
+    <h3 class="modal-title" id="deleteModalTitle">இந்தப் பதிவை நீக்கவா?</h3>
+    <p class="modal-desc" id="deleteModalDesc">நீக்கிய பின் இதை மீண்டும் பெற முடியாது.</p>
+    <div class="modal-btns">
+      <button type="button" class="btn-secondary" id="cancelDeleteBtn">ரத்து</button>
+      <button type="button" class="btn-danger" id="confirmDeleteBtn">நீக்கு</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+// =========================================================================
+// SUPABASE அமைப்பு (இங்கே மட்டும் உங்கள் விவரங்களை நீங்களே ஒட்டவும் / Paste here)
+// குறிப்பு: Secret key (sb_secret_... / service_role) எப்போதும் இங்கே போட வேண்டாம்!
+// =========================================================================
+const SUPABASE_URL = "YOUR_SUPABASE_URL";        // எ.கா: "https://xxxxx.supabase.co"
+const SUPABASE_KEY = "YOUR_PUBLISHABLE_KEY";     // sb_publishable_... அல்லது anon key
+const STORAGE_BUCKET = "posts-files";            // உங்கள் Supabase Storage Bucket பெயர்
+// =========================================================================
+
+(function() {
+  "use strict";
+
+  const MAX_FREE_FILE_BYTES = 50 * 1024 * 1024; // 50 MB Supabase Free upload limit
+
+  function cleanUrl(u) {
+    return (u || "").trim().replace(/\/+$/, "");
+  }
+
+  function isCloudConfigured() {
+    const u = cleanUrl(SUPABASE_URL);
+    const k = (SUPABASE_KEY || "").trim();
+    return u.startsWith("https://") && !u.includes("YOUR_SUPABASE_URL") && k.length > 10 && !k.includes("YOUR_PUBLISHABLE_KEY");
+  }
+
+  function supabaseHeaders(extra) {
+    const k = (SUPABASE_KEY || "").trim();
+    const h = Object.assign({ apikey: k }, extra || {});
+    // Send Authorization Bearer header for legacy JWT anon keys (starts with eyJ)
+    if (k.startsWith("eyJ")) {
+      h["Authorization"] = "Bearer " + k;
+    }
+    return h;
+  }
+
+  // --- Translations ---
+  const I18N = {
+    ta: {
+      appTitle: "என் பதிவு",
+      appSub: "எளிய கோப்பு & ஹேஷ்டேக் ஆப்",
+      searchPlaceholder: "#ஹேஷ்டேக் அல்லது கோப்பு பெயர் தேடு...",
+      all: "அனைத்தும்",
+      posts: "பதிவுகள்",
+      postOne: "பதிவு",
+      storageLocal: "போனில் சேமிப்பு",
+      storageCloud: "கிளவுட் இணைந்தது",
+      setupBanner: "எல்லாப் போனிலும் பார்க்க, இந்த HTML கோப்பின் உள்ளே உள்ள <code>YOUR_SUPABASE_URL</code> மற்றும் <code>YOUR_PUBLISHABLE_KEY</code> இடங்களில் உங்கள் Supabase விவரங்களை ஒட்டவும். இப்போது தற்காலிகமாக இந்தப் போனில் மட்டும் சேமிக்கும்.",
+      uploadHeading: "புதிய கோப்பு பதிவேற்று",
+      dropTitle: "கோப்பைத் தேர்ந்தெடுக்க தட்டவும்",
+      dropSub: "படம், வீடியோ, ஆடியோ, PDF அல்லது எந்த கோப்பும் (அதிகபட்சம் 50 MB)",
+      hashtagLabel: "# ஹேஷ்டேக் *",
+      hashtagPlaceholder: "#படம் #பயணம் #இயற்கை",
+      hashtagHint: "# குறியீடு போடாவிட்டாலும் தானாகச் சேர்க்கப்படும். இடைவெளி விட்டு பல டேக் போடலாம்.",
+      captionLabel: "சிறு குறிப்பு (விருப்பத்திற்கு)",
+      captionPlaceholder: "இந்த கோப்பைப் பற்றி ஏதாவது எழுதுங்கள்...",
+      publishBtn: "பதிவேற்று",
+      publishing: "பதிவேற்றுகிறது...",
+      savedHeading: "சேமித்த பதிவுகள்",
+      navFeed: "முகப்பு",
+      navSaved: "சேமிப்பு",
+      emptyTitle: "இன்னும் பதிவுகள் இல்லை",
+      emptyDesc: "உங்கள் முதல் கோப்பைத் தேர்ந்தெடுத்து #ஹேஷ்டேக் போட்டுப் பதிவேற்றுங்கள்.",
+      emptyBtn: "கோப்பு பதிவேற்று",
+      noMatchTitle: "பொருந்தும் பதிவு இல்லை",
+      noMatchDesc: "வேறு #ஹேஷ்டேக் அல்லது பெயரைத் தேடிப் பாருங்கள்.",
+      savedEmptyTitle: "சேமித்த பதிவுகள் இல்லை",
+      savedEmptyDesc: "முக்கியமான பதிவுகளை 'சேமி' தட்டி இங்கே பார்க்கலாம்.",
+      me: "நான்",
+      save: "சேமி",
+      saved: "சேமித்தது",
+      download: "பதிவிறக்கு",
+      copyTag: "டேக் நகல்",
+      del: "நீக்கு",
+      remove: "நீக்கு",
+      modalTitle: "இந்தப் பதிவை நீக்கவா?",
+      modalDesc: "நீக்கிய பின் இதை மீண்டும் பெற முடியாது.",
+      cancel: "ரத்து",
+      confirmDel: "நீக்கு",
+      errNoFile: "முதலில் ஒரு கோப்பைத் தேர்ந்தெடுக்கவும்.",
+      errFileTooBig: "கோப்பு 50 MB-ஐ விடப் பெரிதாக உள்ளது.",
+      errNoTag: "குறைந்தது ஒரு #ஹேஷ்டேக் உள்ளிடவும்.",
+      errCloudLoad: "சர்வரில் இருந்து பதிவுகளைப் பெற முடியவில்லை. இணையம் / Key சரிபார்க்கவும்.",
+      errCloudUpload: "சர்வரில் பதிவேற்ற முடியவில்லை. Bucket / RLS விதிகளைச் சரிபார்க்கவும்.",
+      errCloudDelete: "சர்வரில் இருந்து நீக்க முடியவில்லை.",
+      errCloudUpdate: "சேமிப்பு நிலையை மாற்ற முடியவில்லை.",
+      toastPosted: "வெற்றிகரமாகப் பதிவேற்றப்பட்டது!",
+      toastPostedCloud: "சர்வரில் பதிவேற்றப்பட்டது! மற்ற போனிலும் தெரியும்.",
+      toastSynced: "புதிய பதிவுகள் புதுப்பிக்கப்பட்டன!",
+      toastSaved: "சேமிக்கப்பட்டது",
+      toastUnsaved: "சேமிப்பிலிருந்து நீக்கப்பட்டது",
+      toastDeleted: "பதிவு நீக்கப்பட்டது",
+      toastCopied: "ஹேஷ்டேக் நகலெடுக்கப்பட்டது!",
+      toastSaveErr: "கோப்பு அளவு பெரிதாக உள்ளதால் நினைவகத்தில் மட்டும் சேமிக்கப்பட்டது.",
+      langBtn: "EN",
+      justNow: "இப்போது"
+    },
+    en: {
+      appTitle: "MyPost",
+      appSub: "Simple File & Hashtag Feed",
+      searchPlaceholder: "Search #hashtag or file name...",
+      all: "All",
+      posts: "posts",
+      postOne: "post",
+      storageLocal: "Saved on device",
+      storageCloud: "Cloud synced",
+      setupBanner: "To sync across phones, paste your Supabase details into <code>YOUR_SUPABASE_URL</code> and <code>YOUR_PUBLISHABLE_KEY</code> inside this HTML file. Currently saving on this device only.",
+      uploadHeading: "Upload New File",
+      dropTitle: "Tap to choose a file",
+      dropSub: "Image, video, audio, PDF, or any file (max 50 MB)",
+      hashtagLabel: "# Hashtag *",
+      hashtagPlaceholder: "#photo #travel #nature",
+      hashtagHint: "# is added automatically. Separate multiple tags with spaces.",
+      captionLabel: "Short Note (Optional)",
+      captionPlaceholder: "Write something about this file...",
+      publishBtn: "Post",
+      publishing: "Uploading...",
+      savedHeading: "Saved Posts",
+      navFeed: "Feed",
+      navSaved: "Saved",
+      emptyTitle: "No posts yet",
+      emptyDesc: "Pick your first file, add a #hashtag, and post it here.",
+      emptyBtn: "Upload File",
+      noMatchTitle: "No matching posts",
+      noMatchDesc: "Try searching a different #hashtag or file name.",
+      savedEmptyTitle: "No saved posts",
+      savedEmptyDesc: "Tap 'Save' on any post to bookmark it here.",
+      me: "Me",
+      save: "Save",
+      saved: "Saved",
+      download: "Download",
+      copyTag: "Copy tags",
+      del: "Delete",
+      remove: "Remove",
+      modalTitle: "Delete this post?",
+      modalDesc: "This cannot be undone.",
+      cancel: "Cancel",
+      confirmDel: "Delete",
+      errNoFile: "Please choose a file first.",
+      errFileTooBig: "File is larger than 50 MB.",
+      errNoTag: "Please enter at least one #hashtag.",
+      errCloudLoad: "Could not load posts from server. Check internet / key.",
+      errCloudUpload: "Upload failed. Check bucket name & RLS policies.",
+      errCloudDelete: "Could not delete post from server.",
+      errCloudUpdate: "Could not update bookmark status.",
+      toastPosted: "Posted successfully!",
+      toastPostedCloud: "Uploaded to cloud! Visible on other phones.",
+      toastSynced: "Feed refreshed!",
+      toastSaved: "Saved to bookmarks",
+      toastUnsaved: "Removed from saved",
+      toastDeleted: "Post deleted",
+      toastCopied: "Hashtags copied!",
+      toastSaveErr: "Storage full; kept in memory for this session.",
+      langBtn: "த",
+      justNow: "Just now"
+    }
+  };
+
+  // --- Safe localStorage ---
+  function safeGetLS(key, fallback) {
+    try { return localStorage.getItem(key) || fallback; } catch (e) { return fallback; }
+  }
+  function safeSetLS(key, val) {
+    try { localStorage.setItem(key, val); } catch (e) {}
+  }
+
+  // --- IndexedDB (Local Fallback Mode) ---
+  const DB_NAME = "MyPostLocalDB_v1";
+  const STORE_NAME = "posts";
+  let dbInstance = null;
+
+  function openDB() {
+    return new Promise((resolve) => {
+      if (dbInstance) return resolve(dbInstance);
+      try {
+        if (!("indexedDB" in window)) return resolve(null);
+        const req = indexedDB.open(DB_NAME, 1);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(STORE_NAME)) {
+            db.createObjectStore(STORE_NAME, { keyPath: "id" });
+          }
+        };
+        req.onsuccess = (e) => {
+          dbInstance = e.target.result;
+          resolve(dbInstance);
+        };
+        req.onerror = () => resolve(null);
+      } catch (e) {
+        resolve(null);
+      }
+    });
+  }
+
+  async function dbGetAll() {
+    const db = await openDB();
+    if (!db) return null;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(STORE_NAME, "readonly");
+        const req = tx.objectStore(STORE_NAME).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => resolve(null);
+      } catch (e) { resolve(null); }
+    });
+  }
+
+  async function dbPut(record) {
+    const db = await openDB();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const req = tx.objectStore(STORE_NAME).put(record);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  async function dbDelete(id) {
+    const db = await openDB();
+    if (!db) return false;
+    return new Promise((resolve) => {
+      try {
+        const tx = db.transaction(STORE_NAME, "readwrite");
+        const req = tx.objectStore(STORE_NAME).delete(id);
+        req.onsuccess = () => resolve(true);
+        req.onerror = () => resolve(false);
+      } catch (e) { resolve(false); }
+    });
+  }
+
+  // --- Supabase Cloud REST & Storage API ---
+  function extractStoragePath(fileUrl) {
+    const marker = `/storage/v1/object/public/${STORAGE_BUCKET}/`;
+    const idx = (fileUrl || "").indexOf(marker);
+    if (idx === -1) return null;
+    return fileUrl.slice(idx + marker.length);
+  }
+
+  async function cloudFetchPosts() {
+    const base = cleanUrl(SUPABASE_URL);
+    const res = await fetch(`${base}/rest/v1/posts?select=*&order=created_at.desc`, {
+      method: "GET",
+      headers: supabaseHeaders()
+    });
+    if (!res.ok) throw new Error("fetch_failed");
+    const rows = await res.json();
+    return (rows || []).map((r) => ({
+      id: r.id,
+      fileName: r.file_name || "file",
+      fileType: r.file_type || "application/octet-stream",
+      fileSize: Number(r.file_size || 0),
+      fileUrl: r.file_url || "",
+      tags: Array.isArray(r.tags) ? r.tags : [],
+      caption: r.caption || "",
+      saved: Boolean(r.saved),
+      createdAt: r.created_at ? new Date(r.created_at).getTime() : Date.now(),
+      isCloud: true
+    }));
+  }
+
+  async function cloudUploadFileAndInsert(file, id, tags, caption) {
+    const base = cleanUrl(SUPABASE_URL);
+    const safeName = (file.name || "file").replace(/[^a-zA-Z0-9._-]/g, "_");
+    const objectPath = `${id}_${safeName}`;
+
+    // 1. Upload file to Storage bucket
+    const uploadRes = await fetch(`${base}/storage/v1/object/${STORAGE_BUCKET}/${objectPath}`, {
+      method: "POST",
+      headers: supabaseHeaders({
+        "Content-Type": file.type || "application/octet-stream",
+        "x-upsert": "true"
+      }),
+      body: file
+    });
+    if (!uploadRes.ok) throw new Error("storage_upload_failed");
+
+    const publicUrl = `${base}/storage/v1/object/public/${STORAGE_BUCKET}/${objectPath}`;
+    const createdIso = new Date().toISOString();
+
+    // 2. Insert post metadata into Postgres table
+    const insertRes = await fetch(`${base}/rest/v1/posts`, {
+      method: "POST",
+      headers: supabaseHeaders({
+        "Content-Type": "application/json",
+        "Prefer": "return=representation"
+      }),
+      body: JSON.stringify({
+        id: id,
+        file_name: file.name || "file",
+        file_type: file.type || "application/octet-stream",
+        file_size: file.size || 0,
+        file_url: publicUrl,
+        tags: tags,
+        caption: caption,
+        saved: false,
+        created_at: createdIso
+      })
+    });
+    if (!insertRes.ok) throw new Error("db_insert_failed");
+
+    return {
+      id: id,
+      fileName: file.name || "file",
+      fileType: file.type || "application/octet-stream",
+      fileSize: file.size || 0,
+      fileUrl: publicUrl,
+      tags: tags,
+      caption: caption,
+      saved: false,
+      createdAt: new Date(createdIso).getTime(),
+      isCloud: true
+    };
+  }
+
+  async function cloudToggleSaved(id, savedVal) {
+    const base = cleanUrl(SUPABASE_URL);
+    const res = await fetch(`${base}/rest/v1/posts?id=eq.${encodeURIComponent(id)}`, {
+      method: "PATCH",
+      headers: supabaseHeaders({ "Content-Type": "application/json" }),
+      body: JSON.stringify({ saved: Boolean(savedVal) })
+    });
+    if (!res.ok) throw new Error("patch_failed");
+  }
+
+  async function cloudDeletePost(post) {
+    const base = cleanUrl(SUPABASE_URL);
+    // Delete row first
+    const delRow = await fetch(`${base}/rest/v1/posts?id=eq.${encodeURIComponent(post.id)}`, {
+      method: "DELETE",
+      headers: supabaseHeaders()
+    });
+    if (!delRow.ok) throw new Error("delete_row_failed");
+
+    // Attempt to remove file from storage bucket
+    const objectPath = extractStoragePath(post.fileUrl);
+    if (objectPath) {
+      try {
+        await fetch(`${base}/storage/v1/object/${STORAGE_BUCKET}/${objectPath}`, {
+          method: "DELETE",
+          headers: supabaseHeaders()
+        });
+      } catch (e) {}
+    }
+  }
+
+  // --- App State ---
+  let state = {
+    lang: safeGetLS("mypost_lang", "ta"),
+    theme: safeGetLS("mypost_theme", "light"),
+    activeTab: "feed",
+    activeTag: "ALL",
+    search: "",
+    posts: [],
+    pendingFile: null,
+    pendingPreviewUrl: null,
+    deleteTargetId: null,
+    cloudMode: isCloudConfigured()
+  };
+
+  // Track object URLs for memory hygiene
+  const blobUrlMap = new Map();
+
+  function getPostMediaUrl(post) {
+    if (post.fileUrl) return post.fileUrl;
+    if (post.blob instanceof Blob) {
+      if (!blobUrlMap.has(post.id)) {
+        blobUrlMap.set(post.id, URL.createObjectURL(post.blob));
+      }
+      return blobUrlMap.get(post.id);
+    }
+    return post.dataUrl || "";
+  }
+
+  function revokePostUrl(id) {
+    if (blobUrlMap.has(id)) {
+      URL.revokeObjectURL(blobUrlMap.get(id));
+      blobUrlMap.delete(id);
+    }
+  }
+
+  function t(key) {
+    return (I18N[state.lang] && I18N[state.lang][key]) || I18N.ta[key] || key;
+  }
+
+  // --- Utilities ---
+  function formatBytes(bytes) {
+    if (!bytes || bytes < 1024) return (bytes || 0) + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+  }
+
+  function formatTime(ts) {
+    const diff = Math.floor((Date.now() - ts) / 1000);
+    if (diff < 60) return t("justNow");
+    try {
+      const d = new Date(ts);
+      return d.toLocaleDateString(state.lang === "ta" ? "ta-IN" : "en-IN", {
+        day: "numeric",
+        month: "short"
+      }) + " · " + d.toLocaleTimeString(state.lang === "ta" ? "ta-IN" : "en-IN", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    } catch (e) {
+      return new Date(ts).toLocaleString();
+    }
+  }
+
+  function getFileExt(name) {
+    if (!name || !name.includes(".")) return "FILE";
+    return name.split(".").pop().slice(0, 6).toUpperCase();
+  }
+
+  function parseHashtags(raw) {
+    if (!raw) return [];
+    const tokens = raw.split(/[\s,]+/).map((s) => s.trim()).filter(Boolean);
+    const seen = new Set();
+    const tags = [];
+    for (let tok of tokens) {
+      tok = tok.replace(/^#+/, "");
+      if (!tok) continue;
+      const tag = "#" + tok;
+      const key = tag.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        tags.push(tag);
+      }
+    }
+    return tags;
+  }
+
+  function getAllUniqueTags() {
+    const map = new Map();
+    for (const post of state.posts) {
+      for (const tag of (post.tags || [])) {
+        const key = tag.toLowerCase();
+        map.set(key, { label: tag, count: (map.get(key)?.count || 0) + 1 });
+      }
+    }
+    return Array.from(map.values()).sort((a, b) => b.count - a.count);
+  }
+
+  function escapeHtml(str) {
+    const div = document.createElement("div");
+    div.textContent = str == null ? "" : String(str);
+    return div.innerHTML;
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(
+        () => showToast(t("toastCopied")),
+        () => fallbackCopy(text)
+      );
+    } else {
+      fallbackCopy(text);
+    }
+  }
+
+  function fallbackCopy(text) {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); } catch (e) {}
+    document.body.removeChild(ta);
+    showToast(t("toastCopied"));
+  }
+
+  // --- Theme & Language ---
+  function applyTheme() {
+    document.documentElement.setAttribute("data-theme", state.theme);
+    const icon = document.getElementById("themeIcon");
+    if (state.theme === "dark") {
+      icon.innerHTML = '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>';
+    } else {
+      icon.innerHTML = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+    }
+  }
+
+  function applyLanguage() {
+    document.documentElement.lang = state.lang;
+    document.getElementById("appTitle").textContent = t("appTitle");
+    document.getElementById("appSub").textContent = t("appSub");
+    document.getElementById("langToggle").textContent = t("langBtn");
+    document.getElementById("searchInput").placeholder = t("searchPlaceholder");
+
+    const badge = document.getElementById("storageBadge");
+    badge.classList.toggle("cloud", state.cloudMode);
+    document.getElementById("storageBadgeText").textContent = state.cloudMode ? t("storageCloud") : t("storageLocal");
+
+    const banner = document.getElementById("setupBanner");
+    banner.innerHTML = t("setupBanner");
+    banner.classList.toggle("show", !state.cloudMode);
+
+    document.getElementById("uploadHeading").textContent = t("uploadHeading");
+    document.getElementById("dropTitle").textContent = t("dropTitle");
+    document.getElementById("dropSub").textContent = t("dropSub");
+    document.getElementById("removeFileBtn").textContent = t("remove");
+    document.getElementById("hashtagLabel").textContent = t("hashtagLabel");
+    document.getElementById("hashtagInput").placeholder = t("hashtagPlaceholder");
+    document.getElementById("hashtagHint").textContent = t("hashtagHint");
+    document.getElementById("captionLabel").textContent = t("captionLabel");
+    document.getElementById("captionInput").placeholder = t("captionPlaceholder");
+    document.getElementById("publishBtnText").textContent = t("publishBtn");
+    document.getElementById("savedHeading").textContent = t("savedHeading");
+    document.getElementById("navFeedLabel").textContent = t("navFeed");
+    document.getElementById("navSavedLabel").textContent = t("navSaved");
+    document.getElementById("deleteModalTitle").textContent = t("modalTitle");
+    document.getElementById("deleteModalDesc").textContent = t("modalDesc");
+    document.getElementById("cancelDeleteBtn").textContent = t("cancel");
+    document.getElementById("confirmDeleteBtn").textContent = t("confirmDel");
+  }
+
+  // --- Tabs ---
+  function switchTab(tab) {
+    state.activeTab = tab;
+    document.getElementById("viewFeed").classList.toggle("active", tab === "feed");
+    document.getElementById("viewUpload").classList.toggle("active", tab === "upload");
+    document.getElementById("viewSaved").classList.toggle("active", tab === "saved");
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tab);
+    });
+
+    if (tab === "upload") {
+      renderSuggestedTags();
+    } else if (tab === "saved") {
+      renderSaved();
+    } else {
+      renderFeed();
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  // --- Render Helpers ---
+  function buildPostCardHTML(post) {
+    const mediaUrl = getPostMediaUrl(post);
+    const mime = (post.fileType || "").toLowerCase();
+    const ext = getFileExt(post.fileName);
+
+    let mediaHTML = "";
+    if (mime.startsWith("image/")) {
+      mediaHTML = `<img src="${escapeHtml(mediaUrl)}" alt="${escapeHtml(post.fileName)}" loading="lazy">`;
+    } else if (mime.startsWith("video/")) {
+      mediaHTML = `<video src="${escapeHtml(mediaUrl)}" controls playsinline preload="metadata"></video>`;
+    } else if (mime.startsWith("audio/")) {
+      mediaHTML = `
+        <div class="audio-box">
+          <div style="font-size:13px;font-weight:600;word-break:break-word;">${escapeHtml(post.fileName)}</div>
+          <audio src="${escapeHtml(mediaUrl)}" controls preload="metadata"></audio>
+        </div>`;
+    } else {
+      mediaHTML = `
+        <div class="doc-box">
+          <div class="doc-icon">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <div class="doc-info">
+            <div class="doc-name">${escapeHtml(post.fileName)}</div>
+            <div class="doc-size">${ext} · ${formatBytes(post.fileSize)}</div>
+          </div>
+        </div>`;
+    }
+
+    const tagsHTML = (post.tags || []).map((tag) =>
+      `<button type="button" class="tag-pill" data-action="filter-tag" data-tag="${escapeHtml(tag)}">${escapeHtml(tag)}</button>`
+    ).join("");
+
+    const captionHTML = post.caption
+      ? `<p class="post-caption">${escapeHtml(post.caption)}</p>`
+      : "";
+
+    const saveClass = post.saved ? "act-btn saved" : "act-btn";
+    const saveFill = post.saved ? "currentColor" : "none";
+
+    return `
+      <article class="post-card" data-id="${escapeHtml(post.id)}">
+        <div class="post-head">
+          <div class="post-meta">
+            <div class="avatar">${state.lang === "ta" ? "ந" : "M"}</div>
+            <div>
+              <div class="post-author">${escapeHtml(t("me"))}</div>
+              <div class="post-time">${escapeHtml(formatTime(post.createdAt))}</div>
+            </div>
+          </div>
+          <span class="file-badge">${escapeHtml(ext)}</span>
+        </div>
+
+        <div class="post-media">${mediaHTML}</div>
+
+        <div class="post-body">
+          ${captionHTML}
+          <div class="tag-list">${tagsHTML}</div>
+        </div>
+
+        <div class="post-actions">
+          <div class="action-group">
+            <button type="button" class="${saveClass}" data-action="save" data-id="${escapeHtml(post.id)}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="${saveFill}" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+              </svg>
+              <span>${post.saved ? t("saved") : t("save")}</span>
+            </button>
+            <button type="button" class="act-btn" data-action="download" data-id="${escapeHtml(post.id)}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span>${t("download")}</span>
+            </button>
+            <button type="button" class="act-btn" data-action="copy" data-id="${escapeHtml(post.id)}" aria-label="${t("copyTag")}">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+                <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+              </svg>
+            </button>
+          </div>
+          <button type="button" class="act-btn danger" data-action="delete" data-id="${escapeHtml(post.id)}" aria-label="${t("del")}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6M14 11v6"/>
+            </svg>
+          </button>
+        </div>
+      </article>
+    `;
+  }
+
+  function renderTagFilters() {
+    const row = document.getElementById("tagFilterRow");
+    const uniqueTags = getAllUniqueTags();
+    const allChip = `<button type="button" class="chip ${state.activeTag === "ALL" ? "active" : ""}" data-tag="ALL">${escapeHtml(t("all"))}</button>`;
+    const tagChips = uniqueTags.map((item) => {
+      const isActive = state.activeTag.toLowerCase() === item.label.toLowerCase();
+      return `<button type="button" class="chip ${isActive ? "active" : ""}" data-tag="${escapeHtml(item.label)}">${escapeHtml(item.label)} (${item.count})</button>`;
+    }).join("");
+    row.innerHTML = allChip + tagChips;
+  }
+
+  function renderSuggestedTags() {
+    const box = document.getElementById("suggestTags");
+    const uniqueTags = getAllUniqueTags().slice(0, 8);
+    if (uniqueTags.length === 0) {
+      box.innerHTML = "";
+      return;
+    }
+    box.innerHTML = uniqueTags.map((item) =>
+      `<button type="button" class="tag-pill" data-insert-tag="${escapeHtml(item.label)}">+ ${escapeHtml(item.label)}</button>`
+    ).join("");
+  }
+
+  function renderFeed() {
+    renderTagFilters();
+
+    const q = state.search.trim().toLowerCase();
+    const filtered = state.posts.filter((p) => {
+      if (state.activeTag !== "ALL") {
+        const hasTag = (p.tags || []).some((tg) => tg.toLowerCase() === state.activeTag.toLowerCase());
+        if (!hasTag) return false;
+      }
+      if (q) {
+        const hay = [
+          p.fileName || "",
+          p.caption || "",
+          (p.tags || []).join(" ")
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    const countLabel = document.getElementById("postCountLabel");
+    countLabel.textContent = `${filtered.length} ${filtered.length === 1 ? t("postOne") : t("posts")}`;
+
+    const list = document.getElementById("feedList");
+    if (state.posts.length === 0) {
+      list.innerHTML = `
+        <div class="empty-card">
+          <div class="empty-icon">
+            <svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <h3 class="empty-title">${escapeHtml(t("emptyTitle"))}</h3>
+          <p class="empty-desc">${escapeHtml(t("emptyDesc"))}</p>
+          <button type="button" class="btn-primary" style="width:auto;padding:11px 22px;" id="emptyUploadBtn">${escapeHtml(t("emptyBtn"))}</button>
+        </div>`;
+      const btn = document.getElementById("emptyUploadBtn");
+      if (btn) btn.addEventListener("click", () => switchTab("upload"));
+      return;
+    }
+
+    if (filtered.length === 0) {
+      list.innerHTML = `
+        <div class="empty-card">
+          <h3 class="empty-title">${escapeHtml(t("noMatchTitle"))}</h3>
+          <p class="empty-desc">${escapeHtml(t("noMatchDesc"))}</p>
+        </div>`;
+      return;
+    }
+
+    list.innerHTML = filtered.map(buildPostCardHTML).join("");
+  }
+
+  function renderSaved() {
+    const saved = state.posts.filter((p) => p.saved);
+    const list = document.getElementById("savedList");
+    if (saved.length === 0) {
+      list.innerHTML = `
+        <div class="empty-card">
+          <h3 class="empty-title">${escapeHtml(t("savedEmptyTitle"))}</h3>
+          <p class="empty-desc">${escapeHtml(t("savedEmptyDesc"))}</p>
+        </div>`;
+      return;
+    }
+    list.innerHTML = saved.map(buildPostCardHTML).join("");
+  }
+
+  // --- Load Posts (Cloud or Local) ---
+  async function loadPosts(showRefreshToast) {
+    const refreshBtn = document.getElementById("refreshBtn");
+    refreshBtn.classList.add("spinning");
+
+    try {
+      if (state.cloudMode) {
+        const cloudPosts = await cloudFetchPosts();
+        state.posts = cloudPosts;
+        if (showRefreshToast) showToast(t("toastSynced"));
+      } else {
+        const stored = await dbGetAll();
+        if (Array.isArray(stored)) {
+          stored.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+          state.posts = stored;
+        }
+        if (showRefreshToast) showToast(t("toastSynced"));
+      }
+    } catch (e) {
+      showToast(t("errCloudLoad"));
+    } finally {
+      refreshBtn.classList.remove("spinning");
+      if (state.activeTab === "saved") renderSaved();
+      else renderFeed();
+      renderSuggestedTags();
+    }
+  }
+
+  // --- Upload Handling ---
+  function clearPendingFile() {
+    if (state.pendingPreviewUrl) {
+      URL.revokeObjectURL(state.pendingPreviewUrl);
+      state.pendingPreviewUrl = null;
+    }
+    state.pendingFile = null;
+    document.getElementById("fileInput").value = "";
+    document.getElementById("previewBox").classList.remove("show");
+    document.getElementById("previewMedia").innerHTML = "";
+    document.getElementById("dropZone").classList.remove("has-file");
+  }
+
+  function handleFileSelect(file) {
+    if (!file) return;
+    if (state.cloudMode && file.size > MAX_FREE_FILE_BYTES) {
+      showToast(t("errFileTooBig"));
+      return;
+    }
+    clearPendingFile();
+    state.pendingFile = file;
+    state.pendingPreviewUrl = URL.createObjectURL(file);
+
+    const mime = (file.type || "").toLowerCase();
+    const previewMedia = document.getElementById("previewMedia");
+    if (mime.startsWith("image/")) {
+      previewMedia.innerHTML = `<img src="${state.pendingPreviewUrl}" alt="preview">`;
+    } else if (mime.startsWith("video/")) {
+      previewMedia.innerHTML = `<video src="${state.pendingPreviewUrl}" controls playsinline></video>`;
+    } else if (mime.startsWith("audio/")) {
+      previewMedia.innerHTML = `<div class="audio-box"><audio src="${state.pendingPreviewUrl}" controls></audio></div>`;
+    } else {
+      previewMedia.innerHTML = `
+        <div class="doc-box">
+          <div class="doc-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+              <polyline points="14 2 14 8 20 8"/>
+            </svg>
+          </div>
+          <div class="doc-info">
+            <div class="doc-name">${escapeHtml(file.name)}</div>
+            <div class="doc-size">${getFileExt(file.name)} · ${formatBytes(file.size)}</div>
+          </div>
+        </div>`;
+    }
+
+    document.getElementById("previewName").textContent = `${file.name} (${formatBytes(file.size)})`;
+    document.getElementById("previewBox").classList.add("show");
+    document.getElementById("dropZone").classList.add("has-file");
+  }
+
+  async function publishPost() {
+    if (!state.pendingFile) {
+      showToast(t("errNoFile"));
+      return;
+    }
+    const rawTags = document.getElementById("hashtagInput").value;
+    const tags = parseHashtags(rawTags);
+    if (tags.length === 0) {
+      showToast(t("errNoTag"));
+      document.getElementById("hashtagInput").focus();
+      return;
+    }
+
+    const caption = document.getElementById("captionInput").value.trim();
+    const btn = document.getElementById("publishBtn");
+    const btnText = document.getElementById("publishBtnText");
+    btn.disabled = true;
+    btnText.textContent = t("publishing");
+
+    const file = state.pendingFile;
+    const id = "p_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+
+    try {
+      if (state.cloudMode) {
+        const uploaded = await cloudUploadFileAndInsert(file, id, tags, caption);
+        state.posts.unshift(uploaded);
+        showToast(t("toastPostedCloud"));
+      } else {
+        const newPost = {
+          id: id,
+          fileName: file.name || "file",
+          fileType: file.type || "application/octet-stream",
+          fileSize: file.size || 0,
+          blob: file,
+          tags: tags,
+          caption: caption,
+          saved: false,
+          createdAt: Date.now()
+        };
+        const ok = await dbPut(newPost);
+        state.posts.unshift(newPost);
+        showToast(ok ? t("toastPosted") : t("toastSaveErr"));
+      }
+
+      clearPendingFile();
+      document.getElementById("hashtagInput").value = "";
+      document.getElementById("captionInput").value = "";
+      state.activeTag = "ALL";
+      switchTab("feed");
+    } catch (e) {
+      showToast(t("errCloudUpload"));
+    } finally {
+      btn.disabled = false;
+      btnText.textContent = t("publishBtn");
+    }
+  }
+
+  // --- Post Actions Delegation ---
+  async function handlePostListClick(e) {
+    const btn = e.target.closest("[data-action]");
+    if (!btn) return;
+    const action = btn.dataset.action;
+
+    if (action === "filter-tag") {
+      state.activeTag = btn.dataset.tag || "ALL";
+      switchTab("feed");
+      return;
+    }
+
+    const id = btn.dataset.id;
+    const post = state.posts.find((p) => p.id === id);
+    if (!post) return;
+
+    if (action === "save") {
+      const nextVal = !post.saved;
+      try {
+        if (state.cloudMode && post.isCloud) {
+          await cloudToggleSaved(post.id, nextVal);
+        } else {
+          post.saved = nextVal;
+          await dbPut(post);
+        }
+        post.saved = nextVal;
+        showToast(post.saved ? t("toastSaved") : t("toastUnsaved"));
+        if (state.activeTab === "saved") renderSaved();
+        else renderFeed();
+      } catch (err) {
+        showToast(t("errCloudUpdate"));
+      }
+    } else if (action === "download") {
+      const url = getPostMediaUrl(post);
+      if (!url) return;
+      const a = document.createElement("a");
+      a.href = url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.download = post.fileName || "download";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    } else if (action === "copy") {
+      copyText((post.tags || []).join(" "));
+    } else if (action === "delete") {
+      state.deleteTargetId = id;
+      document.getElementById("deleteModal").classList.add("show");
+    }
+  }
+
+  async function confirmDelete() {
+    const id = state.deleteTargetId;
+    if (!id) return;
+    state.deleteTargetId = null;
+    document.getElementById("deleteModal").classList.remove("show");
+
+    const target = state.posts.find((p) => p.id === id);
+    if (!target) return;
+
+    try {
+      if (state.cloudMode && target.isCloud) {
+        await cloudDeletePost(target);
+      } else {
+        await dbDelete(id);
+      }
+      revokePostUrl(id);
+      state.posts = state.posts.filter((p) => p.id !== id);
+
+      if (state.activeTag !== "ALL") {
+        const stillExists = state.posts.some((p) =>
+          (p.tags || []).some((tg) => tg.toLowerCase() === state.activeTag.toLowerCase())
+        );
+        if (!stillExists) state.activeTag = "ALL";
+      }
+
+      showToast(t("toastDeleted"));
+      if (state.activeTab === "saved") renderSaved();
+      else renderFeed();
+    } catch (err) {
+      showToast(t("errCloudDelete"));
+    }
+  }
+
+  // --- Wire Events ---
+  document.getElementById("refreshBtn").addEventListener("click", () => loadPosts(true));
+
+  document.getElementById("langToggle").addEventListener("click", () => {
+    state.lang = state.lang === "ta" ? "en" : "ta";
+    safeSetLS("mypost_lang", state.lang);
+    applyLanguage();
+    renderFeed();
+    renderSaved();
+  });
+
+  document.getElementById("themeToggle").addEventListener("click", () => {
+    state.theme = state.theme === "light" ? "dark" : "light";
+    safeSetLS("mypost_theme", state.theme);
+    applyTheme();
+  });
+
+  document.querySelectorAll(".nav-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  const searchInput = document.getElementById("searchInput");
+  const searchClear = document.getElementById("searchClear");
+  searchInput.addEventListener("input", () => {
+    state.search = searchInput.value;
+    searchClear.classList.toggle("show", state.search.length > 0);
+    renderFeed();
+  });
+  searchClear.addEventListener("click", () => {
+    state.search = "";
+    searchInput.value = "";
+    searchClear.classList.remove("show");
+    renderFeed();
+  });
+
+  document.getElementById("tagFilterRow").addEventListener("click", (e) => {
+    const chip = e.target.closest(".chip");
+    if (!chip) return;
+    state.activeTag = chip.dataset.tag || "ALL";
+    renderFeed();
+  });
+
+  document.getElementById("fileInput").addEventListener("change", (e) => {
+    if (e.target.files && e.target.files[0]) {
+      handleFileSelect(e.target.files[0]);
+    }
+  });
+
+  document.getElementById("removeFileBtn").addEventListener("click", clearPendingFile);
+  document.getElementById("publishBtn").addEventListener("click", publishPost);
+
+  document.getElementById("suggestTags").addEventListener("click", (e) => {
+    const pill = e.target.closest("[data-insert-tag]");
+    if (!pill) return;
+    const tag = pill.dataset.insertTag;
+    const input = document.getElementById("hashtagInput");
+    const cur = parseHashtags(input.value);
+    if (!cur.some((x) => x.toLowerCase() === tag.toLowerCase())) {
+      input.value = (input.value.trim() ? input.value.trim() + " " : "") + tag;
+    }
+  });
+
+  document.getElementById("feedList").addEventListener("click", handlePostListClick);
+  document.getElementById("savedList").addEventListener("click", handlePostListClick);
+
+  document.getElementById("cancelDeleteBtn").addEventListener("click", () => {
+    state.deleteTargetId = null;
+    document.getElementById("deleteModal").classList.remove("show");
+  });
+  document.getElementById("confirmDeleteBtn").addEventListener("click", confirmDelete);
+  document.getElementById("deleteModal").addEventListener("click", (e) => {
+    if (e.target.id === "deleteModal") {
+      state.deleteTargetId = null;
+      document.getElementById("deleteModal").classList.remove("show");
+    }
+  });
+
+  // --- Init ---
+  applyTheme();
+  applyLanguage();
+  loadPosts(false);
+})();
+</script>
+</body>
+</html>
